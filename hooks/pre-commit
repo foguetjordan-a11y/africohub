@@ -1,0 +1,23 @@
+#!/bin/bash
+
+echo "--- Vérification pre-commit AfriCode Hub ---"
+
+# Vérification 1 : aucun fichier .log en staging
+if git diff --cached --name-only | grep -q "\.log$"; then
+  echo "ERREUR : Des fichiers .log sont dans le staging. Retirez-les avant de commiter."
+  exit 1
+fi
+
+# Vérification 2 : aucun console.log dans les fichiers .js
+JS_FILES=$(git diff --cached --name-only | grep "\.js$")
+if [ -n "$JS_FILES" ]; then
+  if grep -l "console\.log" $JS_FILES 2>/dev/null | grep -q .; then
+    echo "ERREUR : Des console.log ont été détectés dans les fichiers JS."
+    echo "Fichiers concernés :"
+    grep -l "console\.log" $JS_FILES
+    exit 1
+  fi
+fi
+
+echo "OK : Vérifications réussies. Commit autorisé."
+exit 0
